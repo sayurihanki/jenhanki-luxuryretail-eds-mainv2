@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Page not found</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta property="og:title" content="Page not found" />
+
+  <!-- CSP and EDS scripts -->
+  <meta http-equiv="Content-Security-Policy"
+    content="script-src 'nonce-aem' 'strict-dynamic' 'unsafe-inline' http: https:; base-uri 'self'; object-src 'none';"
+    move-to-http-header="true">
+  <script nonce="aem" type="importmap">
+    {
+      "imports": {
+        "@dropins/tools/": "/scripts/__dropins__/tools/",
+        "@dropins/storefront-cart/": "/scripts/__dropins__/storefront-cart/",
+        "@dropins/storefront-auth/": "/scripts/__dropins__/storefront-auth/",
+        "@dropins/storefront-personalization/": "/scripts/__dropins__/storefront-personalization/"
+      }
+    }
+  </script>
+  <script nonce="aem">window.isErrorPage = true; window.errorCode = '404';</script>
+
+  <!-- Dynamic metadata -->
+  <script nonce="aem" type="module">
+    await fetch('/metadata.json')
+      .then(res => res.json())
+      .then(({ data = [] }) => {
+        const currentUrl = window.location.pathname;
+        const match = data.find(entry => {
+          const { URL, root, placeholders } = entry;
+          const pattern = URL.replace("**", "(.*)");
+          const regex = new RegExp(`^${pattern}$`);
+          return regex.test(currentUrl);
+        });
+        if (!match) return;
+        const { root, placeholders } = match;
+        if (root) {
+          const rootMeta = document.createElement('meta');
+          rootMeta.name = 'root';
+          rootMeta.content = root;
+          document.head.appendChild(rootMeta);
+        }
+        if (placeholders) {
+          const placeholdersMeta = document.createElement('meta');
+          placeholdersMeta.name = 'placeholders';
+          placeholdersMeta.content = placeholders;
+          document.head.appendChild(placeholdersMeta);
+        }
+      }).catch(console.error);
+  </script>
+
+  <!-- Global scripts -->
+  <script nonce="aem" type="module" src="/scripts/scripts.js"></script>
+
+  <!-- Back button logic -->
+  <script nonce="aem" type="module">
+    window.addEventListener('load', () => {
+      if (document.referrer) {
+        const { origin, pathname } = new URL(document.referrer);
+        if (origin === window.location.origin) {
+          const backBtn = document.createElement('a');
+          backBtn.classList.add('button', 'error-button-back');
+          backBtn.href = pathname;
+          backBtn.textContent = 'Go back';
+          const btnContainer = document.querySelector('.button-container');
+          btnContainer?.append(backBtn);
+        }
+      }
+    });
+  </script>
+
+  <!-- RUM -->
+  <script nonce="aem" type="module">
+    import { sampleRUM } from '/scripts/aem.js';
+    sampleRUM('404', { source: document.referrer });
+  </script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/styles/styles.css">
+  <link rel="stylesheet" href="/styles/lazy-styles.css">
+
+  <!-- Authentic Game Boy styling -->
+  <style>
+    * { box-sizing: border-box; }
+    
+    body { 
+      margin: 0; 
+      background: #f5f5f5;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    
+    main.gameboy {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+      min-height: calc(100vh - 200px);
+    }
+
+    .gameboy-casing {
+      background: linear-gradient(135deg, #e8e8e8 0%, #d5d5d5 100%);
+      border-radius: 12px 12px 35px 12px;
+      padding: 18px 22px 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      width: 450px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .brand-text {
+      font-size: 9px;
+      color: #666;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0 0 5px 0;
+      text-align: center;
+    }
+
+    .accent-bar {
+      width: calc(100% - 20px);
+      height: 3px;
+      background: linear-gradient(90deg, #8b5a9f 0%, #c084d4 50%, #8b5a9f 100%);
+      border-radius: 2px;
+      margin-bottom: 10px;
+    }
+
+    .screen-bezel {
+      width: 100%;
+      background: #8b8b8b;
+      border-radius: 8px;
+      padding: 6px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.4);
+      margin-bottom: 8px;
+    }
+
+    .gameboy-screen {
+      background: #9bbc0f;
+      border-radius: 4px;
+      width: 100%;
+      height: 300px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 2px 2px 10px rgba(0,0,0,0.25);
+      padding: 25px 15px;
+    }
+
+    .screen-content {
+      text-align: center;
+      color: #0f380f;
+      width: 100%;
+    }
+
+    .pixel-text { 
+      font-size: 11px; 
+      font-weight: bold;
+      letter-spacing: 1px;
+      opacity: 0.8;
+      margin-bottom: 10px;
+    }
+
+    .error-text { 
+      font-size: 36px; 
+      font-weight: bold;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+      margin: 12px 0;
+      line-height: 1.1;
+    }
+
+    .game-text { 
+      font-size: 17px;
+      font-weight: 600;
+      margin: 12px 0;
+      line-height: 1.4;
+    }
+
+    .instructions { 
+      font-size: 12px;
+      animation: blink 1.5s infinite;
+      margin-top: 15px;
+      font-weight: 500;
+    }
+
+    .gameboy-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin: 8px 0;
+      font-size: 11px;
+    }
+
+    .nintendo-text {
+      font-weight: bold;
+      color: #5b5b9f;
+    }
+
+    .gameboy-text {
+      font-weight: bold;
+      font-style: italic;
+      color: #6b6b6b;
+    }
+
+    .controls-container {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 35px 8px 35px;
+    }
+
+    .d-pad-container {
+      width: 90px;
+      height: 90px;
+      position: relative;
+    }
+
+    .d-pad {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .d-pad button, .d-pad-center {
+      background: #2a2a2a;
+      border: none;
+      position: absolute;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+    }
+
+    .d-pad-center {
+      width: 30px;
+      height: 30px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+    }
+
+    .d-pad button { 
+      width: 26px; 
+      height: 26px;
+      border-radius: 3px;
+    }
+
+    .d-pad-up { 
+      top: 0; 
+      left: 50%; 
+      transform: translateX(-50%);
+    }
+
+    .d-pad-right { 
+      right: 0; 
+      top: 50%; 
+      transform: translateY(-50%);
+    }
+
+    .d-pad-down { 
+      bottom: 0; 
+      left: 50%; 
+      transform: translateX(-50%);
+    }
+
+    .d-pad-left { 
+      left: 0; 
+      top: 50%; 
+      transform: translateY(-50%);
+    }
+
+    .ab-buttons {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      transform: rotate(-25deg);
+    }
+
+    .gameboy-casing .button {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #d64f8e, #a93671);
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      border: none;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .button-label {
+      position: absolute;
+      bottom: -20px;
+      font-size: 10px;
+      color: #666;
+      font-weight: 600;
+      transform: rotate(25deg);
+    }
+
+    .small-buttons {
+      display: flex;
+      gap: 15px;
+      margin: 10px 0;
+      justify-content: center;
+    }
+
+    .small-button {
+      background: #6b6b6b;
+      border: none;
+      border-radius: 12px;
+      padding: 5px 18px;
+      font-size: 9px;
+      color: #ccc;
+      font-weight: bold;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .small-button::after {
+      content: attr(data-label);
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8px;
+      color: #666;
+      white-space: nowrap;
+    }
+
+    .speaker-grill {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      margin: 8px 0;
+      width: 80px;
+    }
+
+    .speaker-hole {
+      width: 5px;
+      height: 5px;
+      background: #7a7a7a;
+      border-radius: 50%;
+    }
+
+    .actions {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .start-button {
+      padding: 12px 40px;
+      background: linear-gradient(135deg, #5a5a5a 0%, #3a3a3a 100%);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 16px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      transition: transform 0.1s;
+      text-align: center;
+    }
+
+    .start-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .button-container {
+      margin: 0;
+    }
+
+    @keyframes blink { 
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+  </style>
+</head>
+
+<body>
+  <header></header>
+  <main class="gameboy">
+    <div class="gameboy-casing">
+      <p class="brand-text">DOT MATRIX WITH STEREO SOUND</p>
+      <div class="accent-bar"></div>
+
+      <div class="screen-bezel">
+        <div class="gameboy-screen">
+          <div class="screen-content">
+            <div class="pixel-text">KHALIL MANNS</div>
+            <h1 class="error-text">ERROR 404</h1>
+            <p class="game-text">GAME OVER<br>PAGE NOT FOUND</p>
+            <p class="instructions">▶ PRESS START ◀<br>TO RETURN HOME</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="gameboy-label">
+        <span class="nintendo-text">Nintendo</span>
+        <span class="gameboy-text">GAME BOY</span>
+        <sup style="font-size: 8px;">TM</sup>
+      </div>
+
+      <div class="controls-container">
+        <div class="d-pad-container">
+          <div class="d-pad">
+            <div class="d-pad-center"></div>
+            <button class="d-pad-up"></button>
+            <button class="d-pad-right"></button>
+            <button class="d-pad-down"></button>
+            <button class="d-pad-left"></button>
+          </div>
+        </div>
+
+        <div class="ab-buttons">
+          <button class="button">
+            B
+            <span class="button-label">B</span>
+          </button>
+          <button class="button">
+            A
+            <span class="button-label">A</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="small-buttons">
+        <button class="small-button" data-label="SELECT"></button>
+        <button class="small-button" data-label="START"></button>
+      </div>
+
+      <div class="speaker-grill">
+        <div class="speaker-hole"></div>
+        <div class="speaker-hole"></div>
+        <div class="speaker-hole"></div>
+        <div class="speaker-hole"></div>
+        <div class="speaker-hole"></div>
+        <div class="speaker-hole"></div>
+      </div>
+
+      <div class="actions">
+        <a href="/" class="start-button">START GAME</a>
+        <p class="button-container"></p>
+      </div>
+    </div>
+  </main>
+  <footer></footer>
+</body>
+</html>

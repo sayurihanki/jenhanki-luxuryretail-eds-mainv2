@@ -1,0 +1,8 @@
+mountpoints:
+  /:
+    url: https://content.da.live/sayurihanki/jenhanki-luxuryretail-eds
+    type: markup
+    ue: true
+
+folders:
+  /products/: /products/default
